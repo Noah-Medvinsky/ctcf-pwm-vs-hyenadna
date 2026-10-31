@@ -68,6 +68,20 @@ CPU at about 20 seconds per 1,000 sequences. The weights download automatically 
 CTCF embeddings take about 9 GB in `data/processed/`. The CNN reads them from disk in chunks, so
 they don't need to fit in RAM.
 
+## Comparing methods and error analysis
+
+```bash
+python scripts/probe_logreg.py --tf CTCF      # logistic regression on mean HyenaDNA embeddings
+python scripts/compare_methods.py --tf CTCF   # AUROC with paired-bootstrap 95% CIs
+python scripts/error_analysis.py --tf CTCF    # where the PWM and HyenaDNA CNN disagree
+```
+
+`compare_methods.py` resamples the test set 1,000 times and scores every method on the same
+resamples. For multi-run methods, it averages the runs within each resample. It writes per-method
+AUROCs and every pairwise difference, each with a 95% confidence interval. `error_analysis.py` sorts
+each test sequence into one of four groups (both correct, PWM-only error, HyenaDNA-only error, both
+wrong) and summarizes motif score, motif hits, GC content and HyenaDNA probability for each group.
+
 ## Reproducing the paper's CNN
 
 ```bash
