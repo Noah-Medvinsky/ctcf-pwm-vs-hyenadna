@@ -57,14 +57,19 @@ def download(url, dest, size=None, retries=20):
             print(f"  resuming at {done / 1e6:.0f} MB")
         next_report = (done // (50 << 20) + 1) * (50 << 20)
         try:
-            with urllib.request.urlopen(request, timeout=60) as resp, \
-                    open(tmp, "ab" if done else "wb") as out:
-                while block := resp.read(1 << 20):
-                    out.write(block)
-                    done += len(block)
-                    if done >= next_report:
-                        print(f"  {done / 1e6:.0f} MB")
-                        next_report += 50 << 20
+            with urllib.request.urlopen(request, timeout=60) as resp:
+                if done and resp.status != 206:
+                    # The server ignored the Range header and is sending the whole file:
+                    # start over instead of appending it to the partial download.
+                    print(f"  server returned {resp.status}, not 206; restarting from 0")
+                    done, next_report = 0, 50 << 20
+                with open(tmp, "ab" if done else "wb") as out:
+                    while block := resp.read(1 << 20):
+                        out.write(block)
+                        done += len(block)
+                        if done >= next_report:
+                            print(f"  {done / 1e6:.0f} MB")
+                            next_report += 50 << 20
         except OSError as err:
             print(f"  connection error: {err}")
         if size is None or done == size:

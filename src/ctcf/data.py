@@ -10,6 +10,8 @@ from pathlib import Path
 import h5py
 import numpy as np
 
+# Repository root (src/ctcf/data.py -> repo). This relies on the editable install
+# (`pip install -e .`) described in the README; a regular install would point elsewhere.
 ROOT = Path(__file__).resolve().parents[2]
 CTCF_H5 = ROOT / "data" / "raw" / "CTCF_200.h5"
 SPLITS = ("train", "valid", "test")

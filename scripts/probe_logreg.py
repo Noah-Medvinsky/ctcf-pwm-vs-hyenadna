@@ -23,6 +23,8 @@ from sklearn.preprocessing import StandardScaler
 from ctcf.data import ROOT, SPLITS
 from ctcf.metrics import bootstrap_ci, choose_threshold, evaluate
 
+# CTCF selects C = 100, the top of this grid, so its reported result is capped at C = 100;
+# extending the grid (e.g. to 1e4) could improve it slightly.
 C_GRID = [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
 
 

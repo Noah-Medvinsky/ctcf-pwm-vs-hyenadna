@@ -131,7 +131,11 @@ def main():
             "train_seconds": round(time.time() - start, 1),
         }
         print(row)
-        pd.DataFrame([row]).to_csv(summary_path, mode="a", header=not summary_path.exists(), index=False)
+        # Replace any earlier row for this (tf, input, seed) so reruns don't duplicate it.
+        runs = pd.read_csv(summary_path) if summary_path.exists() else pd.DataFrame(columns=list(row))
+        same = (runs["tf"] == row["tf"]) & (runs["input"] == row["input"]) & (runs["seed"] == row["seed"])
+        runs = pd.concat([runs[~same], pd.DataFrame([row])], ignore_index=True).sort_values("seed")
+        runs.to_csv(summary_path, index=False)
 
     runs = pd.read_csv(summary_path)
     print(runs[["auroc", "auroc_keras", "pr_auc"]].agg(["mean", "std"]).round(4))

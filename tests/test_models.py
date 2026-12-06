@@ -42,11 +42,13 @@ def original_chip_cnn(input_shape, output_shape, model_name):
     return keras.Model(inputs=input, outputs=output)
 
 
-@pytest.mark.parametrize("input_shape,model_name", [((200, 4), "CNN"), ((201, 256), "Hyena")])
+@pytest.mark.parametrize("input_shape,model_name", [((200, 4), "CNN"), ((202, 256), "Hyena")])
 def test_same_architecture_as_original(input_shape, model_name):
     ours = chip_cnn(input_shape, 1)
     theirs = original_chip_cnn(input_shape, 1, model_name)
     assert [w.shape for w in ours.weights] == [w.shape for w in theirs.weights]
+    # Layer types in order catch a swapped activation, pooling or dropout layer.
+    assert [type(layer).__name__ for layer in ours.layers] == [type(layer).__name__ for layer in theirs.layers]
     assert ours.count_params() == theirs.count_params()
 
 
